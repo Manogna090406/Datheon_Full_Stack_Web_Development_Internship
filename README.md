@@ -22,3 +22,8 @@ Datheon_Full_Stack_Web_Development_Internship/
 ├── task-03-weather-telemetry-app/
 └── README.md
 ```
+
+### Task 04: NovaCart — Luxury E-Commerce Storefront
+- **Folder:** [`task-04-ecommerce-storefront`](./task-04-ecommerce-storefront)
+- **Description:** Responsive dark-theme glassmorphic e-commerce platform powered by FakeStoreAPI featuring real-time search/filtering, wishlist persistence, 18% GST calculation, location/PIN-based Standard Shipping rates, and an animated checkout modal.
+- **Tech Stack:** HTML5, CSS3, JavaScript (ES6+), FakeStoreAPI, Local Storage
