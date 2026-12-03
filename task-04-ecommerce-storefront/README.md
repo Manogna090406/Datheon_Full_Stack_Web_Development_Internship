@@ -1,5 +1,7 @@
 # NovaCart — Smart Shopping. Premium Experience.
 
+**Live Deployment:** [https://novacart-smart-store-chi.vercel.app/](https://novacart-smart-store-chi.vercel.app/)
+
 A luxury dark-theme glassmorphic e-commerce web application built with **HTML5, CSS3, and Vanilla ES6+ JavaScript** for **Task 04** of the **Datheon Full Stack Web Development Internship**.
 
 ## Features
