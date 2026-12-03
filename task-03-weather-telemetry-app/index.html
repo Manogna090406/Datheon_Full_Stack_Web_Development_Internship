@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AtmosAI — Forecast a Brighter Tomorrow. Real-Time Weather, Forecast & Air Quality Telemetry." />
+    <title>AtmosAI — Forecast a Brighter Tomorrow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-night">
+    <div class="ambient-backdrop" aria-hidden="true">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <canvas id="weatherParticles"></canvas>
+    </div>
+
+    <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+    <header class="navbar glass-panel">
+        <div class="nav-inner">
+            <a href="#" class="brand" aria-label="AtmosAI Home">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg class="atmos-logo-svg" width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="atmosGradA" x1="10" y1="54" x2="48" y2="10" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1d4ed8" />
+                                <stop offset="55%" stop-color="#0ea5e9" />
+                                <stop offset="100%" stop-color="#38bdf8" />
+                            </linearGradient>
+                            <linearGradient id="atmosSunGrad" x1="34" y1="14" x2="50" y2="30" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fde047" />
+                                <stop offset="100%" stop-color="#f97316" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="42" cy="22" r="9" fill="url(#atmosSunGrad)" />
+                        <path d="M12 50L31 12C32.5 9 36.8 9 38.3 12L46 28L38.5 31.5L34.7 23L22.2 48L52 48L54 53H14C12.3 53 11.2 51.4 12 50Z" fill="url(#atmosGradA)" />
+                        <path d="M22 39C22 34.8 25.4 31.5 29.6 31.5C30.4 28.1 33.4 25.5 37 25.5C41.2 25.5 44.6 28.9 44.6 33.1C47.4 33.4 49.5 35.8 49.5 38.7C49.5 41.8 47 44.2 43.9 44.2H26.5C24 44.2 22 41.9 22 39Z" fill="#f8fafc" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">Atmos<span class="brand-ai">AI</span></span>
+                    <span class="brand-subtitle">Forecast a Brighter Tomorrow</span>
+                </div>
+            </a>
+
+            <div class="nav-controls">
+                <div class="live-pill" title="Auto-refreshes every 10 minutes">
+                    <span class="pulse-dot"></span>
+                    <span id="syncStatusText">Live API</span>
+                </div>
+
+                <button id="geoLocateBtn" class="icon-btn" type="button" title="Use My Current Location" aria-label="Detect Current Location">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                    <span class="btn-label">Locate</span>
+                </button>
+
+                <button id="refreshBtn" class="icon-btn" type="button" title="Refresh Weather Now" aria-label="Refresh Weather">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                </button>
+
+                <button id="apiKeyModalBtn" class="icon-btn" type="button" title="Configure OpenWeatherMap API Key" aria-label="API Key Settings">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="search-section reveal" aria-label="City Weather Search">
+            <form id="searchForm" class="search-bar glass-panel" autocomplete="off">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input
+                        id="cityInput"
+                        type="text"
+                        placeholder="Search city..."
+                        aria-label="Search city name"
+                        spellcheck="false"
+                    />
+                    <button id="clearInputBtn" type="button" class="clear-input-btn hidden" aria-label="Clear search text">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+
+                <button id="searchSubmitBtn" type="submit" class="primary-btn">
+                    <span class="btn-text">Search</span>
+                    <span class="btn-spinner hidden" aria-hidden="true"></span>
+                </button>
+
+                <div id="historyDropdown" class="history-dropdown hidden" role="listbox" aria-label="Recent searches">
+                    <div class="history-header">
+                        <span>Recent Searches</span>
+                        <button id="clearHistoryBtn" type="button" class="text-link-btn">Clear</button>
+                    </div>
+                    <ul id="historyList" class="history-list"></ul>
+                </div>
+            </form>
+        </section>
+
+        <div id="apiErrorBanner" class="api-error-banner glass-panel hidden" role="alert">
+            <div class="error-banner-content">
+                <strong>Live Telemetry Notice:</strong>
+                <span id="apiErrorMessage"></span>
+            </div>
+            <button id="openKeyFromErrorBtn" type="button" class="secondary-btn">Update API Key</button>
+        </div>
+
+        <section id="skeletonLoader" class="skeleton-grid hidden" aria-hidden="true">
+            <div class="skeleton-card skeleton-hero"></div>
+            <div class="skeleton-card skeleton-highlights"></div>
+            <div class="skeleton-card skeleton-telemetry"></div>
+            <div class="skeleton-card skeleton-forecast"></div>
+        </section>
+
+        <div id="weatherContent" class="telemetry-layout">
+            <section class="hero-card glass-panel reveal" aria-label="Current Weather Overview">
+                <div class="hero-top">
+                    <div class="location-meta">
+                        <div class="location-badge">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span id="cityName">--</span>
+                            <span id="countryCode" class="country-pill">--</span>
+                        </div>
+                        <p id="localDateTime" class="date-time">Awaiting live telemetry...</p>
+                    </div>
+
+                    <div class="theme-indicator">
+                        <span id="weatherConditionBadge" class="condition-pill">--</span>
+                    </div>
+                </div>
+
+                <div class="hero-main">
+                    <div class="temp-block">
+                        <div class="temp-readout">
+                            <span id="currentTemp" class="temp-value">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <p id="weatherDescription" class="weather-desc">Syncing with OpenWeatherMap...</p>
+                        <div class="feels-like-row">
+                            <span class="neu-pill">
+                                Feels like <strong id="feelsLikeTemp">--°C</strong>
+                            </span>
+                            <span class="neu-pill">
+                                H: <strong id="tempMax">--°</strong> / L: <strong id="tempMin">--°</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="hero-icon-stage" aria-hidden="true">
+                        <div id="dynamicWeatherIcon" class="dynamic-weather-icon"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="aqi-card glass-panel reveal" aria-label="Air Quality Index">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <h2>Air Quality Index</h2>
+                    </div>
+                    <span id="aqiBadge" class="status-badge aqi-good">AQI --</span>
+                </div>
+
+                <div class="aqi-meter-wrapper">
+                    <div class="aqi-scale-bar">
+                        <div id="aqiIndicator" class="aqi-indicator" style="left: 10%;"></div>
+                    </div>
+                    <div class="aqi-scale-labels">
+                        <span>Good</span>
+                        <span>Fair</span>
+                        <span>Moderate</span>
+                        <span>Poor</span>
+                        <span>Very Poor</span>
+                    </div>
+                </div>
+
+                <p id="aqiAdvice" class="aqi-advice">Fetching real-time air pollutant concentrations...</p>
+
+                <div class="pollutants-grid">
+                    <div class="pollutant-box neu-inset">
+                        <span class="pollutant-label">PM2.5</span>
+                        <span id="pm25Value" class="pollutant-val">-- <small>µg/m³</small></span>
+                    </div>
+                    <div class="pollutant-box neu-inset">
+                        <span class="pollutant-label">PM10</span>
+                        <span id="pm10Value" class="pollutant-val">-- <small>µg/m³</small></span>
+                    </div>
+                    <div class="pollutant-box neu-inset">
+                        <span class="pollutant-label">O₃</span>
+                        <span id="o3Value" class="pollutant-val">-- <small>µg/m³</small></span>
+                    </div>
+                    <div class="pollutant-box neu-inset">
+                        <span class="pollutant-label">NO₂</span>
+                        <span id="no2Value" class="pollutant-val">-- <small>µg/m³</small></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="telemetry-section reveal" aria-label="Climate Telemetry Sensors">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <h2>Climate Telemetry</h2>
+                    </div>
+                    <span class="section-meta">Live Metric Sensors</span>
+                </div>
+
+                <div class="telemetry-grid">
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Humidity</span></div>
+                        <div class="telemetry-value" id="humidityValue">--%</div>
+                        <div class="telemetry-sub" id="humidityStatus">--</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Wind Speed</span></div>
+                        <div class="telemetry-value" id="windSpeedValue">-- <small>km/h</small></div>
+                        <div class="telemetry-sub" id="windDirection">Direction: --</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Pressure</span></div>
+                        <div class="telemetry-value" id="pressureValue">-- <small>hPa</small></div>
+                        <div class="telemetry-sub" id="pressureStatus">--</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Visibility</span></div>
+                        <div class="telemetry-value" id="visibilityValue">-- <small>km</small></div>
+                        <div class="telemetry-sub" id="visibilityStatus">--</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Solar / UV Index</span></div>
+                        <div class="telemetry-value" id="uvIndexValue">--</div>
+                        <div class="telemetry-sub" id="uvStatus">--</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Sunrise</span></div>
+                        <div class="telemetry-value" id="sunriseValue">--</div>
+                        <div class="telemetry-sub">Local solar rise</div>
+                    </article>
+
+                    <article class="telemetry-card glass-panel">
+                        <div class="telemetry-head"><span>Sunset</span></div>
+                        <div class="telemetry-value" id="sunsetValue">--</div>
+                        <div class="telemetry-sub">Local solar set</div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="forecast-section glass-panel reveal" aria-label="5-Day Weather Forecast">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <h2>5-Day Forecast</h2>
+                    </div>
+                    <span class="section-meta">Click any day for breakdown</span>
+                </div>
+
+                <div id="forecastGrid" class="forecast-grid"></div>
+
+                <div id="forecastDetailPanel" class="forecast-detail neu-inset">
+                    <div class="detail-header">
+                        <strong id="detailDayTitle">Forecast Breakdown</strong>
+                        <span id="detailDayCondition" class="condition-pill">--</span>
+                    </div>
+                    <div class="detail-metrics">
+                        <span>Precipitation Chance: <strong id="detailPop">--%</strong></span>
+                        <span>Avg Humidity: <strong id="detailHumidity">--%</strong></span>
+                        <span>Peak Wind: <strong id="detailWind">-- km/h</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="highlights-section reveal" aria-label="Atmospheric Highlights">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <h2>Weather Highlights</h2>
+                    </div>
+                    <span class="section-meta">Advisory & Comfort</span>
+                </div>
+
+                <div class="highlights-grid">
+                    <article class="highlight-card glass-panel">
+                        <div class="highlight-icon">01</div>
+                        <div>
+                            <h3>Outdoor & Attire Advisory</h3>
+                            <p id="clothingAdvice">Waiting for current temperature data...</p>
+                        </div>
+                    </article>
+
+                    <article class="highlight-card glass-panel">
+                        <div class="highlight-icon">02</div>
+                        <div>
+                            <h3>Precipitation & Cloud Cover</h3>
+                            <p id="cloudRainAdvice">Waiting for cloud & condition telemetry...</p>
+                        </div>
+                    </article>
+
+                    <article class="highlight-card glass-panel">
+                        <div class="highlight-icon">03</div>
+                        <div>
+                            <h3>Telemetry Sync Cycle</h3>
+                            <p id="lastUpdatedText">Pending initial API sync...</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="app-footer glass-panel">
+        <div class="footer-inner">
+            <p>
+                <strong>AtmosAI</strong> — Forecast a Brighter Tomorrow
+            </p>
+            <p class="attribution">
+                Live Weather & Air Quality by
+                <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer">OpenWeatherMap API</a>
+                • Metric Units (°C, km/h, hPa)
+            </p>
+        </div>
+    </footer>
+
+    <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h2 id="apiModalTitle">OpenWeatherMap API Key</h2>
+                <button id="closeModalBtn" type="button" class="icon-btn" aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <p class="modal-desc">
+                AtmosAI uses live OpenWeatherMap endpoints for current weather, 5-day forecast, and air pollution telemetry.
+            </p>
+            <form id="apiKeyForm" class="modal-form">
+                <input
+                    id="apiKeyInput"
+                    type="text"
+                    placeholder="Enter OpenWeatherMap API key..."
+                    aria-label="OpenWeatherMap API Key"
+                />
+                <div class="modal-actions">
+                    <button id="cancelModalBtn" type="button" class="secondary-btn">Cancel</button>
+                    <button type="submit" class="primary-btn">Save & Sync Live</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
