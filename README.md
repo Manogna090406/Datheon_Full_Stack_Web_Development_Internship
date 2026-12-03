@@ -12,3 +12,7 @@ Repository containing full-stack web development projects built by **Manogna Shr
 - **Email:** manognashree2@gmail.com
 - **LinkedIn:** https://www.linkedin.com/in/manognashreekj090406
 - **GitHub:** https://github.com/Manogna090406
+
+## Live Deployments
+
+- **Task 02 — TaskNova Task Tracker:** https://tasknova-tracker-git-main-manogna-shree-k-j.vercel.app/
